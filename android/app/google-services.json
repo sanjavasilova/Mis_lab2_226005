@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1022227158814",
+    "project_id": "the-meal-android",
+    "storage_bucket": "the-meal-android.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1022227158814:android:1d81bf46844e303123db0f",
+        "android_client_info": {
+          "package_name": "com.example.the_meal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsN-cVuRCopisUvtyQY06nh2amXNPYQLM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

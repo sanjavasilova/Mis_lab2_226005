@@ -5,11 +5,15 @@ import '../models/meal_summary.dart';
 class MealGridTile extends StatelessWidget {
   final MealSummary meal;
   final VoidCallback onTap;
+  final VoidCallback? onFavoriteToggle;
+  final bool isFavorite;
 
   const MealGridTile({
     super.key,
     required this.meal,
     required this.onTap,
+    this.onFavoriteToggle,
+    this.isFavorite = false,
   });
 
   @override
@@ -40,6 +44,27 @@ class MealGridTile extends StatelessWidget {
                 );
               },
             ),
+            if (onFavoriteToggle != null)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: CircleAvatar(
+                  radius: 18,
+                  backgroundColor: Colors.black45,
+                  child: IconButton(
+                    onPressed: onFavoriteToggle,
+                    icon: Icon(
+                      isFavorite
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                    ),
+                    color: Colors.white,
+                    splashRadius: 20,
+                    tooltip:
+                        isFavorite ? 'Remove from favorites' : 'Add to favorites',
+                  ),
+                ),
+              ),
             Positioned(
               bottom: 0,
               left: 0,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/meal_summary.dart';
 import '../services/meal_api_service.dart';
+import '../services/favorites_service.dart';
 import '../widgets/meal_grid_tile.dart';
 import 'meal_detail_screen.dart';
 
@@ -106,130 +107,139 @@ class _CategoryMealsScreenState extends State<CategoryMealsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.categoryName,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            onPressed: _openRandom,
-            tooltip: 'Random Recipe',
-            icon: const Icon(Icons.shuffle_rounded),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  hintText: 'Search meals in ${widget.categoryName}...',
-                  filled: true,
-                  fillColor: Colors.grey.shade50,
-                ),
-                onChanged: _onSearchChanged,
-              ),
+    final favorites = FavoritesScope.of(context);
+    return AnimatedBuilder(
+      animation: favorites,
+      builder: (context, _) {
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              widget.categoryName,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            if (_searching)
-              const LinearProgressIndicator(minHeight: 2),
-            Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error.isNotEmpty
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24.0),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.error_outline_rounded,
-                                  size: 64,
-                                  color: Colors.grey.shade400,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  _error,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Colors.grey.shade600,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                const SizedBox(height: 24),
-                                ElevatedButton.icon(
-                                  onPressed: _load,
-                                  icon: const Icon(Icons.refresh_rounded),
-                                  label: const Text('Try Again'),
-                                  style: ElevatedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 24,
-                                      vertical: 12,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : _displayed.isEmpty
+            actions: [
+              IconButton(
+                onPressed: _openRandom,
+                tooltip: 'Random Recipe',
+                icon: const Icon(Icons.shuffle_rounded),
+              ),
+            ],
+          ),
+          body: RefreshIndicator(
+            onRefresh: _load,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      hintText: 'Search meals in ${widget.categoryName}...',
+                      filled: true,
+                      fillColor: Colors.grey.shade50,
+                    ),
+                    onChanged: _onSearchChanged,
+                  ),
+                ),
+                if (_searching)
+                  const LinearProgressIndicator(minHeight: 2),
+                Expanded(
+                  child: _loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : _error.isNotEmpty
                           ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.restaurant_menu_rounded,
-                                    size: 64,
-                                    color: Colors.grey.shade400,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    'No meals found',
-                                    style: TextStyle(
-                                      color: Colors.grey.shade600,
-                                      fontSize: 16,
+                              child: Padding(
+                                padding: const EdgeInsets.all(24.0),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline_rounded,
+                                      size: 64,
+                                      color: Colors.grey.shade400,
                                     ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : GridView.builder(
-                              padding: const EdgeInsets.all(16),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 16,
-                                mainAxisSpacing: 16,
-                                childAspectRatio: 0.85,
-                              ),
-                              itemCount: _displayed.length,
-                              itemBuilder: (context, index) {
-                                final meal = _displayed[index];
-                                return MealGridTile(
-                                  meal: meal,
-                                  onTap: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => MealDetailScreen(
-                                          mealId: meal.id,
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      _error,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.grey.shade600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    ElevatedButton.icon(
+                                      onPressed: _load,
+                                      icon: const Icon(Icons.refresh_rounded),
+                                      label: const Text('Try Again'),
+                                      style: ElevatedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24,
+                                          vertical: 12,
                                         ),
                                       ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : _displayed.isEmpty
+                              ? Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.restaurant_menu_rounded,
+                                        size: 64,
+                                        color: Colors.grey.shade400,
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        'No meals found',
+                                        style: TextStyle(
+                                          color: Colors.grey.shade600,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : GridView.builder(
+                                  padding: const EdgeInsets.all(16),
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 16,
+                                    mainAxisSpacing: 16,
+                                    childAspectRatio: 0.85,
+                                  ),
+                                  itemCount: _displayed.length,
+                                  itemBuilder: (context, index) {
+                                    final meal = _displayed[index];
+                                    return MealGridTile(
+                                      meal: meal,
+                                      isFavorite: favorites.isFavorite(meal.id),
+                                      onFavoriteToggle: () =>
+                                          favorites.toggle(meal),
+                                      onTap: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) => MealDetailScreen(
+                                              mealId: meal.id,
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     );
                                   },
-                                );
-                              },
-                            ),
+                                ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
